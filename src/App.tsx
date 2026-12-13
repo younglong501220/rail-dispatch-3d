@@ -20,7 +20,8 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { RailRouteViewport } from './components/RailRouteViewport';
+import { RailRouteViewport, RAIL_SAVE_KEY, railSaveControl } from './components/RailRouteViewport';
+import { clearSave } from './saveGame';
 import type { RailRouteEngine } from './game/RailRouteEngine';
 import type { HudSnapshot, SpeedMultiplier, ToolMode, WeatherMode } from './game/types';
 
@@ -295,6 +296,20 @@ export default function App() {
               <span>Load</span>
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (!window.confirm('確定要重新開始嗎？鐵路網佈局、資金與升級都會清除。')) return;
+              railSaveControl.disabled = true;
+              clearSave(RAIL_SAVE_KEY);
+              window.location.reload();
+            }}
+            title="重新開始（清除存檔）"
+            className="flex items-center gap-1.5 rounded-lg border border-slate-500/40 bg-[#0d1523]/92 px-3 py-2 text-xs font-bold text-slate-400 hover:text-slate-200 shadow-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span>🔄 重新開始</span>
+          </button>
 
           <button
             type="button"

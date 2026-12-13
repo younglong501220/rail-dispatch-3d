@@ -263,6 +263,45 @@ export class RailRouteEngine {
     return true;
   }
 
+  // ==================== 存檔 ====================
+  toSaveData() {
+    return {
+      v: 1 as const,
+      layout: this.network.exportLayoutToJson(),
+      money: this.money,
+      dispatched: this.dispatched,
+      onTimeCount: this.onTimeCount,
+      totalCompleted: this.totalCompleted,
+      upgrades: { ...this.upgrades },
+    };
+  }
+
+  /** 讀取存檔：還原鐵路網佈局、資金、統計與已解鎖的自動化升級 */
+  applySaveData(d: ReturnType<RailRouteEngine['toSaveData']> | null): boolean {
+    if (!d || d.v !== 1 || typeof d.layout !== 'string') return false;
+    const res = this.network.importLayoutFromJson(d.layout);
+    if (!res.ok) return false;
+    for (const tr of this.trains) {
+      this.removeTrain(tr);
+    }
+    this.trains = [];
+    this.missions = [];
+    this.trackRenderer.rebuildAllTracks();
+    this.spawnTimer = 1.2;
+    const connected = this.network.getConnectedOuterStations();
+    if (connected.length >= 2) {
+      this.spawnTrain('ICE', connected[0], connected[1]);
+    }
+    this.money = d.money;
+    this.dispatched = d.dispatched;
+    this.onTimeCount = d.onTimeCount;
+    this.totalCompleted = d.totalCompleted;
+    this.upgrades = { ...this.upgrades, ...d.upgrades };
+    this.callbacks.onUpgradeChange({ ...this.upgrades });
+    this.emitHudSnapshot();
+    return true;
+  }
+
   unlockAutoSignal(): boolean {
     this.sound.unlock();
     if (this.upgrades.autoSignal) return true;

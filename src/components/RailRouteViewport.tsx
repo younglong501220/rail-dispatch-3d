@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { RailRouteEngine } from '../game/RailRouteEngine';
 import type { HudSnapshot } from '../game/types';
+import { readSave, writeSave, startAutoSave, showSaveToast } from '../saveGame';
+
+// 本機存檔：鐵路網佈局、資金、調度統計與自動化升級
+export const RAIL_SAVE_KEY = 'rail-dispatch-3d-save-v1';
+export const railSaveControl = { disabled: false };
 
 interface RailRouteViewportProps {
   engineRef: React.MutableRefObject<RailRouteEngine | null>;
@@ -46,8 +51,13 @@ export function RailRouteViewport({
     });
 
     engineRef.current = engine;
+    if (engine.applySaveData(readSave(RAIL_SAVE_KEY))) showSaveToast('已讀取上次的鐵路網與營運進度');
+    const stopAutoSave = startAutoSave(() => {
+      if (!railSaveControl.disabled) writeSave(RAIL_SAVE_KEY, engine.toSaveData());
+    });
 
     return () => {
+      stopAutoSave();
       engineRef.current = null;
       engine.dispose();
     };
