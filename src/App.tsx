@@ -169,7 +169,7 @@ export default function App() {
         <div className="flex items-center gap-3 pointer-events-auto flex-wrap">
           <div className="rounded-lg border border-emerald-400/35 bg-[#0d1523]/92 px-3.5 py-2 shadow-lg">
             <h1 className="text-sm font-bold tracking-wide text-emerald-400 whitespace-nowrap">
-              Rail Route 3D · 歐洲中央調度中心
+              鐵道調度 3D Rail Dispatch · 歐洲中央調度中心
             </h1>
             <p className="text-[11px] text-amber-400/90 whitespace-nowrap">
               特快合約與全自動鐵路網模擬
